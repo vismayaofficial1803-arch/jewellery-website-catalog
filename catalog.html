@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>My Jewellery Boutique</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: #fdf8f3;
+      margin: 0;
+      color: #333;
+    }
+
+    /* HEADER */
+    header {
+      background: linear-gradient(135deg, #b2955e, #d4af37);
+      color: white;
+      padding: 1.5rem;
+      text-align: center;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 2rem;
+      letter-spacing: 2px;
+      font-family: 'Georgia', serif;
+    }
+    header p {
+      margin: 5px 0 0;
+      font-size: 1rem;
+    }
+
+    /* PRODUCT GRID */
+    .catalogue {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      padding: 2rem;
+      max-width: 1200px;
+      margin: auto;
+    }
+    .product {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .product:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+    .product img {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+    }
+    .product-info {
+      padding: 15px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .product-info h3 {
+      margin: 0 0 10px;
+      font-family: 'Georgia', serif;
+      font-size: 1.2rem;
+      color: #5a4632;
+    }
+    .price {
+      font-weight: bold;
+      color: #b2955e;
+      margin-bottom: 10px;
+      font-size: 1.1rem;
+    }
+    .whatsapp-btn {
+      display: block;
+      background: #92b45b;
+      color: #fff;
+      text-align: center;
+      padding: 10px;
+      border-radius: 5px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: background 0.3s ease;
+    }
+    .whatsapp-btn:hover {
+      background: #92b45b;
+    }
+
+    /* FOOTER */
+    footer {
+      background: #b2955e;
+      color: white;
+      text-align: center;
+      padding: 1rem;
+      margin-top: 2rem;
+    }
+    footer p {
+      margin: 5px 0;
+      font-size: 0.9rem;
+    }
+    footer a {
+      color: white;
+      text-decoration: none;
+      margin: 0 5px;
+    }
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>✨ Vivesha Jewellery Boutique ✨</h1>
+    <p>Elegance Redefined – Shop Our Premium Collection</p>
+  </header>
+
+  <div class="catalogue" id="catalogue"></div>
+
+  <footer>
+    <p>© 2025 Vivesha Jewellery Boutique | Designed with ❤️</p>
+    <p>
+      <a href="#">Instagram</a> | 
+      <a href="#">Facebook</a> | 
+      <a href="#">WhatsApp</a>
+    </p>
+  </footer>
+
+  <script>
+    const phoneNumber = "918089427767"; // e.g., 919876543210
+    const sheetId = "1bAnPeS4sg94CHWlDhLaBvQib61R7J88aZN6FBIaJrKY"; // Google Sheet ID
+    const sheetURL = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json`;
+
+    function convertDriveLink(url) {
+      const match = url.match(/\/d\/([a-zA-Z0-9_-]+)\//);
+      if (match) {
+        return `https://drive.google.com/uc?id=${match[1]}`;
+      }
+      return url;
+    }
+
+    fetch(sheetURL)
+      .then(res => res.text())
+      .then(data => {
+        const json = JSON.parse(data.substr(47).slice(0, -2));
+        const rows = json.table.rows;
+        const catalogue = document.getElementById("catalogue");
+
+        rows.forEach(row => {
+          const name = row.c[0]?.v || "";
+          const price = row.c[1]?.v || "";
+          const imageUrl = convertDriveLink(row.c[2]?.v || "");
+          const desc = row.c[3]?.v || "";
+
+          const message = encodeURIComponent(`Hi, I want to order the ${name} for Rs ${price}.`);
+          const waLink = `https://wa.me/${phoneNumber}?text=${message}`;
+
+          const productCard = `
+            <div class="product">
+              <img src="${imageUrl}" alt="${name}">
+              <div class="product-info">
+                <div>
+                  <h3>${name}</h3>
+                  <div class="price">Rs ${price}</div>
+                  <p>${desc}</p>
+                </div>
+                <a class="whatsapp-btn" href="${waLink}" target="_blank">Order on WhatsApp</a>
+              </div>
+            </div>
+          `;
+          catalogue.insertAdjacentHTML("beforeend", productCard);
+        });
+      })
+      .catch(err => console.error("Error loading sheet:", err));
+  </script>
+</body>
+</html>
